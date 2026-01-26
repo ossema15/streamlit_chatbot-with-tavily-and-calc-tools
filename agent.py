@@ -5,10 +5,14 @@ from dotenv import load_dotenv
 from tavily import TavilyClient
 import os
 import re
-
+import streamlit as st
 def main():
     load_dotenv()
-    user_input = input("start the conversation: ")
+    st.set_page_config("Ai agent",page_icon=":books:")
+    st.subheader("welcome to my first langchain & streamlit project")
+    #user_input = input("start the conversation: ")
+    if user_input := st.chat_input("Zdarova !"):  
+        messages = [("user", user_input)]  
     tavily=TavilyClient(api_key=os.getenv("tavilyclient"))
     @tool("search_the_web",description="use this tool to access the web")
     def searchweb(user_input:str) -> str:
@@ -36,7 +40,7 @@ def main():
          the right tools after understanding the user query ,if you are going to use the searchweb tool keep the information well formatted  """),
         ("user", user_input)
     ]
-    chat_history=["user",user_input]
+    
 
     response = llm.invoke(messages)
     #print(response)
@@ -47,20 +51,13 @@ def main():
         if tool_name == "calculator":
             result = calc.invoke(tool_call["args"])
             print(tool_call["args"], "=", result)
-            chat_history.append(result)
-            with open("chathistory","w") as f:
-                f.write(str(chat_history))
+            
         elif tool_name == "search_the_web":
             result= searchweb.invoke(user_input)
             print(result['results'][0]['content'])
-            chat_history.append(result['results'][0]['content'])
-            with open("chathistory","w") as f:
-                f.write(str(chat_history))
+            
            
     else:
         print(response.content)
-        chat_history.append(("AI:",response.content))
-        with open("chathistory","w") as f:
-            f.write(str(chat_history))
 if __name__ == "__main__":
     main()
