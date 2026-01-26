@@ -32,9 +32,11 @@ def main():
     llm = base_llm.bind_tools([calc,searchweb])
 
     messages = [
-        ("system", "You are a personal assistant always use  the right tools after understanding the user query "),
+        ("system", """You are a personal assistant always use 
+         the right tools after understanding the user query ,if you are going to use the searchweb tool keep the information well formatted  """),
         ("user", user_input)
     ]
+    chat_history=["user",user_input]
 
     response = llm.invoke(messages)
     #print(response)
@@ -45,10 +47,20 @@ def main():
         if tool_name == "calculator":
             result = calc.invoke(tool_call["args"])
             print(tool_call["args"], "=", result)
+            chat_history.append(result)
+            with open("chathistory","w") as f:
+                f.write(str(chat_history))
         elif tool_name == "search_the_web":
             result= searchweb.invoke(user_input)
             print(result['results'][0]['content'])
+            chat_history.append(result['results'][0]['content'])
+            with open("chathistory","w") as f:
+                f.write(str(chat_history))
+           
     else:
-        print("AI:", response.content)
+        print(response.content)
+        chat_history.append(("AI:",response.content))
+        with open("chathistory","w") as f:
+            f.write(str(chat_history))
 if __name__ == "__main__":
     main()
